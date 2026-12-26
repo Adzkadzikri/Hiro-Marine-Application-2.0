@@ -98,7 +98,7 @@ public class RegisterController {
     @FXML
     private void goToLogin() {
         try {
-            SceneUtils.changeScene(newUsernameField, "/fxml/login.fxml");
+            SceneUtils.switchWithAnimation(newUsernameField, "/fxml/login.fxml", false);
         } catch (Exception e) {
             System.err.println("Error navigating to login: " + e.getMessage());
             e.printStackTrace();

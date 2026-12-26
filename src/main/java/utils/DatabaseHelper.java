@@ -6,9 +6,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DatabaseHelper {
-    private static final String URL = "jdbc:mysql://34.44.81.201:3306/hiros_marine";
-    private static final String USER = "hiro";
-    private static final String PASSWORD = "hiro";
+    private static final String URL = "jdbc:mysql://127.0.0.1:3306/hiros_marine";
+    private static final String USER = "root";
+    private static final String PASSWORD = "";
 
     public static Connection getConnection() throws SQLException {
         try {

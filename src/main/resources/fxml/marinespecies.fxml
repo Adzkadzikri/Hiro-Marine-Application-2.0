@@ -4,56 +4,39 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
-<?import javafx.scene.effect.GaussianBlur?>
-<?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Rectangle?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-radius: 15; -fx-background-color: #1a2238; -fx-background-insets: 0; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 10, 0, 0, 0);" stylesheets="@../styles/marinespecies.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.MarineSpeciesController">
+<AnchorPane prefHeight="620.0" prefWidth="860.0" style="-fx-background-color: #06131F; -fx-border-color: #1E3A52; -fx-border-width: 1; -fx-font-family: 'Segoe UI', system-ui, sans-serif;" stylesheets="@../styles/marinespecies.css" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.MarineSpeciesController">
     <children>
-        <!-- Background Image with Blur -->
-        <ImageView fitHeight="600.0" fitWidth="800.0" preserveRatio="false" style="-fx-background-radius: 15;">
-            <image>
-                <Image url="@../images/background.jpg" />
-            </image>
-            <effect>
-                <GaussianBlur radius="10" />
-            </effect>
-        </ImageView>
+        <VBox spacing="20.0" AnchorPane.bottomAnchor="24.0" AnchorPane.leftAnchor="28.0" AnchorPane.rightAnchor="28.0" AnchorPane.topAnchor="24.0">
+            <!-- Top Row with Back Button + Hero Info -->
+            <HBox alignment="CENTER_LEFT" spacing="24.0">
+                <Button fx:id="backButton" onAction="#handleBack" styleClass="back-button" text="←">
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                </Button>
 
-        <!-- Semi-transparent overlay -->
-        <Rectangle arcHeight="30.0" arcWidth="30.0" fill="#1a2238" height="600.0" opacity="0.2" width="800.0" />
+                <StackPane style="-fx-background-color: #0C2133; -fx-border-color: #1E3A52; -fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.40), 14, 0, 0, 5);">
+                    <ImageView fx:id="speciesImage" fitHeight="220.0" fitWidth="240.0" preserveRatio="true" styleClass="species-image" />
+                </StackPane>
 
-        <!-- Content Container -->
-        <HBox prefHeight="494.0" prefWidth="800.0" spacing="30" style="-fx-padding: 40;">
-            <!-- Back Button -->
-            <Button fx:id="backButton" maxHeight="100.0" maxWidth="100.0" onAction="#handleBack" prefHeight="100.0" prefWidth="100.0" style="-fx-padding: 10; -fx-alignment: center;" styleClass="back-button" text="←" textFill="#21d4c8">
-                <cursor>
-                    <Cursor fx:constant="HAND" />
-                </cursor>
-                <font>
-                    <Font size="17.0" />
-                </font>
-            </Button>
+                <VBox alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
+                    <Label fx:id="speciesType" styleClass="species-type-label" />
+                    <Label fx:id="speciesName" styleClass="species-name" wrapText="true" />
+                    <Label fx:id="speciesLatinName" styleClass="species-latin-name" wrapText="true" />
+                </VBox>
+            </HBox>
 
-            <!-- Left Side - Image -->
-            <VBox alignment="TOP_CENTER" prefWidth="300" spacing="20">
-                <ImageView fx:id="speciesImage" fitHeight="250.0" fitWidth="250.0" styleClass="species-image" />
+            <!-- Description Card -->
+            <VBox spacing="8.0" style="-fx-background-color: #0C2133; -fx-border-color: #1E3A52; -fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 20;" VBox.vgrow="ALWAYS">
+                <Label style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #22D3EE;" text="DESKRIPSI &amp; HABITAT" />
+                <TextArea fx:id="speciesDescription" editable="false" styleClass="transparent-text-area" wrapText="true" VBox.vgrow="ALWAYS" />
             </VBox>
-
-            <!-- Right Side - Information -->
-            <VBox prefWidth="400" spacing="5">
-                <Label fx:id="speciesName" styleClass="species-name" wrapText="true" />
-                <Label fx:id="speciesLatinName" styleClass="species-latin-name" wrapText="true" />
-                <Label fx:id="speciesType" styleClass="species-type-label" />
-            </VBox>
-        </HBox>
-
-        <!-- Description Text -->
-        <TextArea fx:id="speciesDescription" editable="false" layoutX="45.0" layoutY="314.0" prefHeight="241.0" prefWidth="723.0" styleClass="transparent-text-area" wrapText="true" />
+        </VBox>
     </children>
 </AnchorPane>

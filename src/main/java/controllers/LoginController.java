@@ -85,19 +85,13 @@ public class LoginController {
         }
 
         Stage stage = (Stage) usernameField.getScene().getWindow();
-        stage.setScene(new Scene(root));
+        stage.getScene().setRoot(root);
         stage.show();
     }
 
     @FXML
     private void goToRegister() {
-        try {
-            Parent root = FXMLLoader.load(getClass().getResource("/fxml/register.fxml"));
-            Stage stage = (Stage) usernameField.getScene().getWindow();
-            stage.setScene(new Scene(root));
-        } catch (IOException e) {
-            AlertUtils.showError("Error", "Gagal memuat tampilan registrasi.");
-        }
+        utils.SceneUtils.switchWithAnimation(usernameField, "/fxml/register.fxml", true);
     }
 
     @FXML

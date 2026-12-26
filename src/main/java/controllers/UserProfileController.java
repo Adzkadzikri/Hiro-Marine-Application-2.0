@@ -1,6 +1,9 @@
 package controllers;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
@@ -14,12 +17,18 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import models.Challenge;
 import models.User;
@@ -39,8 +48,12 @@ public class UserProfileController {
     @FXML private TextArea bioField;
     @FXML private ComboBox<String> genderComboBox;
     @FXML private VBox completedChallengesContainer;
+    @FXML private ImageView profileImageView;
+    @FXML private SVGPath defaultAvatarIcon;
+    @FXML private Button removePhotoButton;
 
     private User currentUser;
+    private byte[] currentProfileImage;
     private UserProfileDAO profileDAO = new UserProfileDAO();
     private ChallengeDAO challengeDAO = new ChallengeDAO();
     private MainController mainController;
@@ -49,13 +62,49 @@ public class UserProfileController {
         this.mainController = mainController;
     }
 
+    public static void applySquareCrop(ImageView imageView, Image image) {
+        if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
+            imageView.setViewport(null);
+            return;
+        }
+        double side = Math.min(image.getWidth(), image.getHeight());
+        double x = (image.getWidth() - side) / 2.0;
+        double y = (image.getHeight() - side) / 2.0;
+        imageView.setViewport(new Rectangle2D(x, y, side, side));
+        imageView.setImage(image);
+    }
+
+    private void renderAvatar(byte[] imageBytes) {
+        if (profileImageView == null || defaultAvatarIcon == null) return;
+
+        if (imageBytes != null && imageBytes.length > 0) {
+            Image img = new Image(new ByteArrayInputStream(imageBytes));
+            if (!img.isError()) {
+                applySquareCrop(profileImageView, img);
+                profileImageView.setVisible(true);
+                defaultAvatarIcon.setVisible(false);
+                if (removePhotoButton != null) {
+                    removePhotoButton.setVisible(true);
+                    removePhotoButton.setManaged(true);
+                }
+                return;
+            }
+        }
+        profileImageView.setImage(null);
+        profileImageView.setVisible(false);
+        defaultAvatarIcon.setVisible(true);
+        if (removePhotoButton != null) {
+            removePhotoButton.setVisible(false);
+            removePhotoButton.setManaged(false);
+        }
+    }
+
     public void setUser(User user) {
         if (user == null) {
             AlertUtils.showError("Error", "Cannot load profile: User is null");
             return;
         }
 
-        // Inisialisasi pilihan gender
         genderComboBox.setItems(FXCollections.observableArrayList(
                 "Laki-laki",
                 "Perempuan"
@@ -65,7 +114,6 @@ public class UserProfileController {
         usernameLabel.setText("Username: " + user.getName());
         totalPointsLabel.setText("Total Poin: " + user.getTotalPoints());
 
-        // Format dan tampilkan tanggal bergabung
         LocalDateTime joinDate = user.getJoinDate();
         if (joinDate != null) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMMM yyyy");
@@ -101,6 +149,7 @@ public class UserProfileController {
         try {
             UserProfile profile = profileDAO.getUserProfile(currentUser.getId());
             if (profile != null) {
+                currentProfileImage = profile.getProfileImage();
                 Platform.runLater(() -> {
                     nicknameField.setText(profile.getNickname());
                     genderComboBox.setValue(profile.getGender() != null ? profile.getGender() : "Laki-laki");
@@ -109,8 +158,10 @@ public class UserProfileController {
                     instagramField.setText(profile.getInstagram());
                     twitterField.setText(profile.getTwitter());
                     bioField.setText(profile.getBio());
+                    renderAvatar(currentProfileImage);
                 });
             } else {
+                currentProfileImage = null;
                 Platform.runLater(() -> {
                     nicknameField.setText(currentUser.getName());
                     genderComboBox.setValue("Laki-laki");
@@ -119,12 +170,69 @@ public class UserProfileController {
                     instagramField.setText("");
                     twitterField.setText("");
                     bioField.setText("");
+                    renderAvatar(null);
                 });
             }
         } catch (Exception e) {
             System.err.println("Error loading profile: " + e.getMessage());
             e.printStackTrace();
             AlertUtils.showError("Error", "Failed to load user profile: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void changeProfilePicture() {
+        if (currentUser == null) return;
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Pilih Foto Profil");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Gambar (PNG, JPG, JPEG)", "*.png", "*.jpg", "*.jpeg")
+        );
+
+        Stage stage = (Stage) usernameLabel.getScene().getWindow();
+        File selected = chooser.showOpenDialog(stage);
+        if (selected == null) return;
+
+        try {
+            if (selected.length() > 5L * 1024L * 1024L) {
+                AlertUtils.showError("Ukuran Terlalu Besar", "Ukuran foto maksimal 5 MB.");
+                return;
+            }
+            byte[] imageBytes = Files.readAllBytes(selected.toPath());
+            Image testImg = new Image(new ByteArrayInputStream(imageBytes));
+            if (testImg.isError()) {
+                AlertUtils.showError("File Tidak Valid", "Gambar tidak dapat dibaca.");
+                return;
+            }
+
+            profileDAO.updateProfileImage(currentUser.getId(), imageBytes);
+            currentProfileImage = imageBytes;
+            renderAvatar(currentProfileImage);
+
+            if (mainController != null) {
+                mainController.refreshProfileAvatar();
+            }
+            AlertUtils.showInfo("Berhasil", "Foto profil berhasil diperbarui!");
+        } catch (Exception e) {
+            AlertUtils.showError("Error", "Gagal mengganti foto profil: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void removeProfilePicture() {
+        if (currentUser == null) return;
+        try {
+            profileDAO.updateProfileImage(currentUser.getId(), null);
+            currentProfileImage = null;
+            renderAvatar(null);
+
+            if (mainController != null) {
+                mainController.refreshProfileAvatar();
+            }
+            AlertUtils.showInfo("Berhasil", "Foto profil dihapus dan kembali ke avatar default.");
+        } catch (Exception e) {
+            AlertUtils.showError("Error", "Gagal menghapus foto profil: " + e.getMessage());
         }
     }
 
@@ -135,7 +243,7 @@ public class UserProfileController {
 
             if (completedChallenges.isEmpty()) {
                 Label emptyLabel = new Label("Belum ada challenge yang diselesaikan");
-                emptyLabel.setStyle("-fx-text-fill: #666666; -fx-font-style: italic;");
+                emptyLabel.setStyle("-fx-text-fill: #94A3B8; -fx-font-style: italic;");
                 completedChallengesContainer.getChildren().add(emptyLabel);
                 return;
             }
@@ -143,23 +251,22 @@ public class UserProfileController {
             for (Challenge challenge : completedChallenges) {
                 VBox card = new VBox(10);
                 card.setStyle(
-                        "-fx-background-color: white;" +
+                        "-fx-background-color: #081826; -fx-border-color: #1E3A52; -fx-border-radius: 12;" +
                                 "-fx-padding: 15;" +
-                                "-fx-background-radius: 8;" +
-                                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);"
+                                "-fx-background-radius: 12;"
                 );
 
                 Label titleLabel = new Label(challenge.getTitle());
-                titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+                titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;");
 
-                Label pointsLabel = new Label("🏆 " + challenge.getPoints() + " points earned");
-                pointsLabel.setStyle("-fx-text-fill: #4CAF50; -fx-font-weight: bold;");
+                Label pointsLabel = new Label("+" + challenge.getPoints() + " poin diperoleh");
+                pointsLabel.setStyle("-fx-text-fill: #6EE7B7; -fx-font-weight: bold;");
 
-                Label dateLabel = new Label("📅 Completed on: " + challenge.getStartDate());
-                dateLabel.setStyle("-fx-text-fill: #666666;");
+                Label dateLabel = new Label("Selesai pada: " + challenge.getStartDate());
+                dateLabel.setStyle("-fx-text-fill: #94A3B8;");
 
                 Label descLabel = new Label(challenge.getDescription());
-                descLabel.setStyle("-fx-text-fill: #333333;");
+                descLabel.setStyle("-fx-text-fill: #CBD5E1;");
                 descLabel.setWrapText(true);
 
                 card.getChildren().addAll(titleLabel, pointsLabel, dateLabel, descLabel);
@@ -190,13 +297,15 @@ public class UserProfileController {
                     emailField.getText(),
                     instagramField.getText(),
                     twitterField.getText(),
-                    bioField.getText()
+                    bioField.getText(),
+                    currentProfileImage
             );
 
             profileDAO.saveUserProfile(profile);
 
             if (mainController != null) {
                 mainController.updateUsername(nicknameField.getText());
+                mainController.refreshProfileAvatar();
             }
 
             currentUser.setName(nicknameField.getText());

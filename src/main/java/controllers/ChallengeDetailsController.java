@@ -125,10 +125,10 @@ public class ChallengeDetailsController {
                         VBox defaultBox = new VBox();
                         defaultBox.setStyle(
                             "-fx-padding: 15; " +
-                            "-fx-background-color: #e3f2fd; " +
-                            "-fx-border-color: #90caf9; " +
+                            "-fx-background-color: rgba(34, 211, 238, 0.10); " +
+                            "-fx-border-color: rgba(34, 211, 238, 0.35); " +
                             "-fx-border-width: 1; " +
-                            "-fx-background-radius: 8; " +
+                            "-fx-background-radius: 12; " +
                             "-fx-border-radius: 8;"
                         );
 
@@ -138,7 +138,7 @@ public class ChallengeDetailsController {
                         );
                         messageLabel.setWrapText(true);
                         messageLabel.setStyle(
-                            "-fx-text-fill: #1976d2; " +
+                            "-fx-text-fill: #67E8F9; " +
                             "-fx-font-size: 14px; " +
                             "-fx-font-style: italic;"
                         );
@@ -172,11 +172,11 @@ public class ChallengeDetailsController {
         VBox commentBox = new VBox(5);
         commentBox.setPadding(new Insets(10));
         commentBox.setStyle(
-            "-fx-background-color: white; " +
-            "-fx-border-color: #e0e0e0; " +
+            "-fx-background-color: #0C2133; " +
+            "-fx-border-color: #1E3A52; " +
             "-fx-border-width: 1; " +
-            "-fx-background-radius: 8; " +
-            "-fx-border-radius: 8; " +
+            "-fx-background-radius: 12; " +
+            "-fx-border-radius: 12; " +
             "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 0, 1);"
         );
 
@@ -188,14 +188,14 @@ public class ChallengeDetailsController {
         Label nameLabel = new Label(comment.getUserName());
         nameLabel.setStyle(
             "-fx-font-weight: bold; " +
-            "-fx-text-fill: #1976d2; " +
+            "-fx-text-fill: #67E8F9; " +
             "-fx-font-size: 14px;"
         );
 
         // Label untuk waktu
         Label timeLabel = new Label(formatDateTime(comment.getCreatedAt()));
         timeLabel.setStyle(
-            "-fx-text-fill: #757575; " +
+            "-fx-text-fill: #64748B; " +
             "-fx-font-size: 12px;"
         );
 
@@ -205,7 +205,7 @@ public class ChallengeDetailsController {
         Label commentLabel = new Label(comment.getComment());
         commentLabel.setWrapText(true);
         commentLabel.setStyle(
-            "-fx-text-fill: #333333; " +
+            "-fx-text-fill: #E2E8F0; " +
             "-fx-font-size: 13px; " +
             "-fx-padding: 5 0 0 0;"
         );

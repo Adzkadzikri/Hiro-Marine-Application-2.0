@@ -18,8 +18,13 @@ import java.util.stream.Collectors;
 import dao.MarineSpeciesDAO;
 import dao.NewsDAO;
 import dao.RecommendationDAO;
+import dao.UserProfileDAO;
+import javafx.scene.shape.SVGPath;
 import dao.UserDAO;
 import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -139,6 +144,11 @@ public class MainController {
     private TextField recommendationSearchField;
     @FXML
     private Button clearSearchButton;
+    @FXML
+    private ImageView navProfileImage;
+    @FXML
+    private SVGPath defaultAvatarIcon;
+    private UserProfileDAO userProfileDAO = new UserProfileDAO();
 
     private User currentUser;
     private Admin currentAdmin;
@@ -165,12 +175,14 @@ public class MainController {
         if (user != null && usernameLabel != null) {
             usernameLabel.setText(user.getName());
             System.out.println("Set current user: " + user.getName());
-            usernameLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: white;");
+            usernameLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;");
 
             // Refresh challenges setelah user diset
             refreshChallenges();
             // Load news after login
             loadNewsIfNeeded();
+            refreshRecommendations();
+            refreshProfileAvatar();
         }
         updateUsernameLabel();
     }
@@ -182,6 +194,7 @@ public class MainController {
             refreshChallenges();  // Refresh challenges setelah admin login
             // Load news after admin login
             loadNewsIfNeeded();
+            refreshRecommendations();
         }
     }
 
@@ -197,6 +210,27 @@ public class MainController {
                 tabPane.getTabs().add(adminPanelTab);
             }
         }
+    }
+
+    public void refreshProfileAvatar() {
+        if (navProfileImage == null || defaultAvatarIcon == null || currentUser == null) return;
+        try {
+            byte[] imgBytes = userProfileDAO.getProfileImage(currentUser.getId());
+            if (imgBytes != null && imgBytes.length > 0) {
+                Image img = new Image(new ByteArrayInputStream(imgBytes));
+                if (!img.isError()) {
+                    UserProfileController.applySquareCrop(navProfileImage, img);
+                    navProfileImage.setVisible(true);
+                    defaultAvatarIcon.setVisible(false);
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error refreshing navbar avatar: " + e.getMessage());
+        }
+        navProfileImage.setImage(null);
+        navProfileImage.setVisible(false);
+        defaultAvatarIcon.setVisible(true);
     }
 
     private void updateUsernameLabel() {
@@ -231,15 +265,73 @@ public class MainController {
     private void setupTabListeners() {
         tabPane.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
             if (newTab != null) {
-                switch(newTab.getText()) {
+                switch (newTab.getText()) {
+                    case "Biota Laut":
                     case "MARINE SPECIES":
                         refreshSpeciesView();
                         break;
+                    case "Berita":
                     case "NEWS":
                         loadNewsIfNeeded();
                         break;
+                    case "Rekomendasi":
+                    case "RECOMMENDATION":
+                        refreshRecommendations();
+                        break;
+                    case "Challenge":
+                    case "CHALLENGE":
+                        if (challengeListContainer != null && challengeListContainer.getChildren().isEmpty()) {
+                            refreshChallenges();
+                        }
+                        break;
+                }
+
+                if (newTab.getContent() != null) {
+                    Node tabContent = newTab.getContent();
+                    tabContent.setOpacity(0);
+                    tabContent.setTranslateY(10);
+
+                    FadeTransition fade = new FadeTransition(Duration.millis(220), tabContent);
+                    fade.setFromValue(0);
+                    fade.setToValue(1);
+
+                    TranslateTransition slide = new TranslateTransition(Duration.millis(220), tabContent);
+                    slide.setFromY(10);
+                    slide.setToY(0);
+
+                    new ParallelTransition(fade, slide).play();
                 }
             }
+        });
+    }
+
+    private void applyCardHoverAnimation(Node node, String baseStyle, String hoverStyle) {
+        if (baseStyle != null) {
+            node.setStyle(baseStyle);
+        }
+        node.setOnMouseEntered(e -> {
+            if (hoverStyle != null) {
+                node.setStyle(hoverStyle);
+            }
+            node.setCursor(Cursor.HAND);
+            ScaleTransition scale = new ScaleTransition(Duration.millis(160), node);
+            scale.setToX(1.015);
+            scale.setToY(1.015);
+            TranslateTransition lift = new TranslateTransition(Duration.millis(160), node);
+            lift.setToY(-3);
+            new ParallelTransition(scale, lift).play();
+        });
+        node.setOnMouseExited(e -> {
+            if (baseStyle != null) {
+                node.setStyle(baseStyle);
+            }
+            node.setCursor(Cursor.DEFAULT);
+            ScaleTransition scale = new ScaleTransition(Duration.millis(160), node);
+            scale.setToX(1.0);
+            scale.setToY(1.0);
+            TranslateTransition lift = new TranslateTransition(Duration.millis(160), node);
+            lift.setToY(0);
+            new ParallelTransition(scale, lift).play();
         });
     }
 
@@ -316,22 +408,39 @@ public class MainController {
         // Card container
         VBox card = new VBox(10);
         card.setAlignment(Pos.CENTER);
-        card.setPrefWidth(200);
-        card.setPrefHeight(250);
-        card.setMaxWidth(200);
-        card.setMinWidth(200);
-        card.setStyle("-fx-background-color: rgba(255,255,255,0.1); " +
-                "-fx-background-radius: 15; " +
-                "-fx-padding: 15;");
+        card.setPrefWidth(215);
+        card.setPrefHeight(265);
+        card.setMaxWidth(215);
+        card.setMinWidth(215);
+
+        String baseStyle =
+                "-fx-background-color: #0C2133; " +
+                "-fx-background-radius: 16; " +
+                "-fx-border-color: #1E3A52; " +
+                "-fx-border-width: 1; " +
+                "-fx-border-radius: 16; " +
+                "-fx-padding: 16; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);";
+        String hoverStyle =
+                "-fx-background-color: #0C2133; " +
+                "-fx-background-radius: 16; " +
+                "-fx-border-color: #22D3EE; " +
+                "-fx-border-width: 1.5; " +
+                "-fx-border-radius: 16; " +
+                "-fx-padding: 16; " +
+                "-fx-effect: dropshadow(gaussian, rgba(34, 211, 238, 0.22), 14, 0, 0, 5);";
 
         // Image container
         StackPane imageContainer = new StackPane();
         imageContainer.setMinHeight(150);
+        imageContainer.setPrefHeight(150);
+        imageContainer.setMaxWidth(Double.MAX_VALUE);
+        imageContainer.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 12; -fx-padding: 8;");
 
         // Image
         ImageView imageView = new ImageView();
-        imageView.setFitHeight(150);
-        imageView.setFitWidth(150);
+        imageView.setFitHeight(136);
+        imageView.setFitWidth(160);
         imageView.setPreserveRatio(true);
 
         try {
@@ -357,30 +466,24 @@ public class MainController {
 
         // Species name
         Label nameLabel = new Label(species.getName());
-        nameLabel.setStyle("-fx-font-size: 16px; " +
+        nameLabel.setStyle("-fx-font-size: 15px; " +
                 "-fx-font-weight: bold; " +
-                "-fx-text-fill: white; " +
+                "-fx-text-fill: #F8FAFC; " +
                 "-fx-alignment: center; " +
                 "-fx-text-alignment: center;");
         nameLabel.setWrapText(true);
-        nameLabel.setMaxWidth(180);
+        nameLabel.setMaxWidth(185);
+
+        Label latinLabel = new Label(species.getLatinName() != null ? species.getLatinName() : "");
+        latinLabel.setStyle("-fx-font-size: 12px; -fx-font-style: italic; -fx-text-fill: #94A3B8; -fx-alignment: center;");
+        latinLabel.setWrapText(true);
+        latinLabel.setMaxWidth(185);
 
         // Add components to card
-        card.getChildren().addAll(imageContainer, nameLabel);
+        card.getChildren().addAll(imageContainer, nameLabel, latinLabel);
 
-        // Add hover effect
-        card.setOnMouseEntered(e -> {
-            card.setStyle("-fx-background-color: rgba(255,255,255,0.2); " +
-                    "-fx-background-radius: 15; " +
-                    "-fx-padding: 15; " +
-                    "-fx-cursor: hand;");
-        });
-
-        card.setOnMouseExited(e -> {
-            card.setStyle("-fx-background-color: rgba(255,255,255,0.1); " +
-                    "-fx-background-radius: 15; " +
-                    "-fx-padding: 15;");
-        });
+        // Add hover lift & style animation
+        applyCardHoverAnimation(card, baseStyle, hoverStyle);
 
         // Add click event
         card.setOnMouseClicked(e -> showMarineSpeciesDetails(species));
@@ -1177,80 +1280,98 @@ public class MainController {
     }
 
     private Node createChallengeCard(Challenge challenge, boolean isVerified) {
-        // Create challenge card
-        StackPane card = new StackPane();
-        card.setPrefWidth(600);
-        card.setPrefHeight(200);
-        card.setStyle("-fx-background-radius: 10;");
+        HBox card = new HBox(18);
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.setMaxWidth(Double.MAX_VALUE);
+        String baseStyle =
+            "-fx-background-color: #0C2133;" +
+            "-fx-background-radius: 16;" +
+            "-fx-border-color: #1E3A52;" +
+            "-fx-border-width: 1;" +
+            "-fx-border-radius: 16;" +
+            "-fx-padding: 18;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);";
+        String hoverStyle =
+            "-fx-background-color: #0C2133;" +
+            "-fx-background-radius: 16;" +
+            "-fx-border-color: #22D3EE;" +
+            "-fx-border-width: 1.5;" +
+            "-fx-border-radius: 16;" +
+            "-fx-padding: 18;" +
+            "-fx-effect: dropshadow(gaussian, rgba(34, 211, 238, 0.22), 14, 0, 0, 5);";
 
-        // Background image setup...
-        ImageView backgroundImage = setupBackgroundImage(challenge);
-        Rectangle overlay = new Rectangle(600, 200);
-        overlay.setFill(Color.rgb(26, 34, 56, 0.85));
+        Region thumb = createCoverImageRegion(challenge.getImageUrl(), "/images/default_challenge.jpg", 190, 132, "12");
 
-        // Content container
-        VBox content = new VBox(10);
-        content.setPadding(new Insets(20));
+        VBox content = new VBox(8);
+        content.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(content, Priority.ALWAYS);
 
-        // Header with title and verification badge if verified
         HBox header = new HBox(10);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        // Title
         Label titleLabel = new Label(challenge.getTitle());
-        titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2196F3;");
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;");
+        titleLabel.setWrapText(true);
         header.getChildren().add(titleLabel);
 
-        // Add verification badge if verified (hanya untuk user biasa)
         if (!isAdmin && isVerified) {
-            HBox verifiedBadge = new HBox(5);
-            verifiedBadge.setAlignment(Pos.CENTER);
+            Label verifiedBadge = new Label("✓ Terverifikasi");
             verifiedBadge.setStyle(
-                    "-fx-background-color: #4CAF50;" +
-                            "-fx-padding: 5 10;" +
-                            "-fx-background-radius: 15;"
+                "-fx-background-color: rgba(16, 185, 129, 0.16);" +
+                "-fx-border-color: rgba(52, 211, 153, 0.48);" +
+                "-fx-border-radius: 20;" +
+                "-fx-background-radius: 20;" +
+                "-fx-padding: 3 10;" +
+                "-fx-text-fill: #6EE7B7;" +
+                "-fx-font-size: 11.5px;" +
+                "-fx-font-weight: bold;"
             );
-
-            Label checkIcon = new Label("✓");
-            checkIcon.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
-
-            Label verifiedText = new Label("Terverifikasi");
-            verifiedText.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
-
-            verifiedBadge.getChildren().addAll(checkIcon, verifiedText);
             header.getChildren().add(verifiedBadge);
         }
 
-        // Date
-        Label dateLabel = new Label("📅 " + challenge.getStartDate());
-        dateLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: white;");
+        Label dateLabel = new Label("Periode: " + challenge.getStartDate() + " s/d " + challenge.getEndDate());
+        dateLabel.setStyle("-fx-font-size: 12.5px; -fx-text-fill: #94A3B8;");
 
-        // Description
         Label descLabel = new Label(challenge.getDescription());
-        descLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: #a0a8c0;");
+        descLabel.setStyle("-fx-font-size: 13.5px; -fx-text-fill: #CBD5E1;");
         descLabel.setWrapText(true);
 
-        // Points
-        Label pointsLabel = new Label("🏆 " + challenge.getPoints() + " points");
-        pointsLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #4CAF50; -fx-font-weight: bold;");
+        HBox footer = new HBox(12);
+        footer.setAlignment(Pos.CENTER_LEFT);
+        footer.setPadding(new Insets(4, 0, 0, 0));
 
-        // View Details button
-        Button detailsButton = new Button("View Details");
+        Label pointsLabel = new Label("🏆 +" + challenge.getPoints() + " Poin");
+        pointsLabel.setStyle(
+            "-fx-background-color: rgba(34, 211, 238, 0.12);" +
+            "-fx-border-color: rgba(34, 211, 238, 0.40);" +
+            "-fx-border-radius: 20;" +
+            "-fx-background-radius: 20;" +
+            "-fx-padding: 5 12;" +
+            "-fx-font-size: 12.5px;" +
+            "-fx-text-fill: #22D3EE;" +
+            "-fx-font-weight: bold;"
+        );
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button detailsButton = new Button("Lihat Detail");
         detailsButton.setStyle(
-                "-fx-background-color: #2196F3; " +
-                        "-fx-text-fill: white; " +
-                        "-fx-padding: 8 20; " +
-                        "-fx-background-radius: 20;"
+            "-fx-background-color: #F97316;" +
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-padding: 8 18;" +
+            "-fx-background-radius: 10;" +
+            "-fx-cursor: hand;"
         );
         detailsButton.setOnAction(e -> displayChallengeDetails(challenge));
 
-        // Add all elements to content
-        content.getChildren().addAll(header, dateLabel, descLabel, pointsLabel, detailsButton);
+        footer.getChildren().addAll(pointsLabel, spacer, detailsButton);
+        content.getChildren().addAll(header, dateLabel, descLabel, footer);
+        card.getChildren().addAll(thumb, content);
 
-        // Add all layers to card
-        card.getChildren().addAll(backgroundImage, overlay, content);
-
-        // Return the card as a Node
+        applyCardHoverAnimation(card, baseStyle, hoverStyle);
         return card;
     }
 
@@ -1393,185 +1514,220 @@ public class MainController {
 
     private void displayNews(List<News> newsList) {
         newsContainer.getChildren().clear();
-        
-        // Pisahkan breaking news dan berita biasa
+
         List<News> breakingNews = newsList.stream()
                 .filter(News::isBreakingNews)
                 .toList();
-        
+
         List<News> regularNews = newsList.stream()
                 .filter(news -> !news.isBreakingNews())
                 .toList();
 
-        // Tampilkan breaking news sebagai headline
         if (!breakingNews.isEmpty()) {
-            VBox headlineSection = new VBox(10);
-            headlineSection.setPadding(new Insets(0, 0, 20, 0));
-            
+            VBox headlineSection = new VBox(12);
+            headlineSection.setPadding(new Insets(0, 0, 12, 0));
+
             Label breakingNewsLabel = new Label("BREAKING NEWS");
-            breakingNewsLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #ff3d3d;");
+            breakingNewsLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #FB923C;");
             headlineSection.getChildren().add(breakingNewsLabel);
 
             for (News news : breakingNews) {
                 StackPane newsCard = createBreakingNewsCard(news);
                 headlineSection.getChildren().add(newsCard);
             }
-            
+
             newsContainer.getChildren().add(headlineSection);
         }
 
-        // Tampilkan berita reguler
         if (!regularNews.isEmpty()) {
-            VBox regularNewsSection = new VBox(10);
-            regularNewsSection.setPadding(new Insets(20, 0, 0, 0));
-            
-            Label latestNewsLabel = new Label("LATEST NEWS");
-            latestNewsLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: white;");
+            VBox regularNewsSection = new VBox(12);
+            regularNewsSection.setPadding(new Insets(8, 0, 0, 0));
+
+            Label latestNewsLabel = new Label("BERITA TERBARU");
+            latestNewsLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #22D3EE;");
             regularNewsSection.getChildren().add(latestNewsLabel);
 
-            // Buat grid untuk berita reguler
             GridPane newsGrid = new GridPane();
-            newsGrid.setHgap(20);
-            newsGrid.setVgap(20);
+            newsGrid.setHgap(18);
+            newsGrid.setVgap(18);
+            newsGrid.setMaxWidth(Double.MAX_VALUE);
+
+            ColumnConstraints col1 = new ColumnConstraints();
+            col1.setPercentWidth(50);
+            col1.setHgrow(Priority.ALWAYS);
+            ColumnConstraints col2 = new ColumnConstraints();
+            col2.setPercentWidth(50);
+            col2.setHgrow(Priority.ALWAYS);
+            newsGrid.getColumnConstraints().addAll(col1, col2);
 
             int col = 0;
             int row = 0;
             for (News news : regularNews) {
                 StackPane newsCard = createRegularNewsCard(news);
+                GridPane.setHgrow(newsCard, Priority.ALWAYS);
                 newsGrid.add(newsCard, col, row);
-                
+
                 col++;
-                if (col == 2) { // 2 kolom per baris
+                if (col == 2) {
                     col = 0;
                     row++;
                 }
             }
-            
+
             regularNewsSection.getChildren().add(newsGrid);
             newsContainer.getChildren().add(regularNewsSection);
         }
     }
 
+    private Region createCoverImageRegion(String imageUrl, String fallbackResource, double width, double height, String radiusCss) {
+        Region imageRegion = new Region();
+        if (width > 0) {
+            imageRegion.setPrefWidth(width);
+            imageRegion.setMinWidth(width);
+        } else {
+            imageRegion.setMaxWidth(Double.MAX_VALUE);
+        }
+        imageRegion.setPrefHeight(height);
+        imageRegion.setMinHeight(height);
+
+        String resolvedUrl = null;
+        try {
+            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+                if (imageUrl.startsWith("http") || imageUrl.startsWith("file:")) {
+                    resolvedUrl = imageUrl;
+                } else {
+                    var res = getClass().getResource("/images/" + imageUrl);
+                    if (res != null) resolvedUrl = res.toExternalForm();
+                }
+            }
+            if (resolvedUrl == null) {
+                var fallback = getClass().getResource(fallbackResource);
+                if (fallback != null) resolvedUrl = fallback.toExternalForm();
+            }
+        } catch (Exception ignored) {}
+
+        if (resolvedUrl != null) {
+            imageRegion.setStyle(
+                "-fx-background-image: url('" + resolvedUrl + "');" +
+                "-fx-background-size: cover;" +
+                "-fx-background-position: center;" +
+                "-fx-background-radius: " + radiusCss + ";"
+            );
+        } else {
+            imageRegion.setStyle(
+                "-fx-background-color: #0F2840;" +
+                "-fx-background-radius: " + radiusCss + ";"
+            );
+        }
+        return imageRegion;
+    }
+
     private StackPane createBreakingNewsCard(News news) {
         StackPane card = new StackPane();
-        card.setPrefHeight(300);
-        card.setPrefWidth(900);
-        card.setStyle("-fx-background-color: transparent;");
+        card.setMaxWidth(Double.MAX_VALUE);
+        String baseStyle =
+            "-fx-background-color: #0C2133;" +
+            "-fx-background-radius: 16;" +
+            "-fx-border-color: #1E3A52;" +
+            "-fx-border-width: 1;" +
+            "-fx-border-radius: 16;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.40), 14, 0, 0, 4);";
+        String hoverStyle =
+            "-fx-background-color: #0C2133;" +
+            "-fx-background-radius: 16;" +
+            "-fx-border-color: #22D3EE;" +
+            "-fx-border-width: 1.5;" +
+            "-fx-border-radius: 16;" +
+            "-fx-effect: dropshadow(gaussian, rgba(34, 211, 238, 0.22), 18, 0, 0, 6);";
 
-        // Image
-        ImageView imageView = setupNewsImage(news, 900, 300);
-        
-        // Dark overlay dengan gradien merah untuk breaking news
-        Rectangle overlay = new Rectangle(900, 300);
-        overlay.setFill(Color.rgb(255, 0, 0, 0.3));
-        
-        // Content container
+        HBox layout = new HBox(0);
+        layout.setAlignment(Pos.CENTER_LEFT);
+        layout.setMaxWidth(Double.MAX_VALUE);
+
+        Region imageRegion = createCoverImageRegion(news.getImageUrl(), "/images/default_news.jpg", 360, 230, "15 0 0 15");
+
         VBox content = new VBox(10);
-        content.setPadding(new Insets(20));
-        content.setAlignment(Pos.BOTTOM_LEFT);
+        content.setPadding(new Insets(22, 26, 22, 26));
+        content.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(content, Priority.ALWAYS);
 
-        // Breaking news badge
-        Label breakingBadge = new Label("BREAKING");
+        Label breakingBadge = new Label("BREAKING NEWS");
         breakingBadge.setStyle(
-            "-fx-background-color: #ff3d3d;" +
-            "-fx-text-fill: white;" +
+            "-fx-background-color: rgba(249, 115, 22, 0.18);" +
+            "-fx-text-fill: #FB923C;" +
+            "-fx-font-size: 11px;" +
             "-fx-font-weight: bold;" +
-            "-fx-padding: 5 10;" +
-            "-fx-background-radius: 5;"
+            "-fx-padding: 4 12;" +
+            "-fx-background-radius: 20;"
         );
 
-        // Title
         Label titleLabel = new Label(news.getTitle());
-        titleLabel.setStyle(
-            "-fx-font-size: 24px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-text-fill: white;"
-        );
+        titleLabel.setStyle("-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;");
         titleLabel.setWrapText(true);
-        titleLabel.setMaxWidth(850);
 
-        // Description preview
         Label descLabel = new Label(news.getDescription());
-        descLabel.setStyle(
-            "-fx-font-size: 14px;" +
-            "-fx-text-fill: white;"
-        );
+        descLabel.setStyle("-fx-font-size: 13.5px; -fx-text-fill: #CBD5E1;");
         descLabel.setWrapText(true);
-        descLabel.setMaxWidth(850);
-        descLabel.setMaxHeight(60);
 
-        content.getChildren().addAll(breakingBadge, titleLabel, descLabel);
+        Label readMore = new Label("Baca Selengkapnya →");
+        readMore.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #22D3EE; -fx-padding: 4 0 0 0;");
 
-        // Add hover effect
-        card.setOnMouseEntered(e -> {
-            overlay.setFill(Color.rgb(255, 0, 0, 0.4));
-            card.setCursor(Cursor.HAND);
-        });
-        
-        card.setOnMouseExited(e -> {
-            overlay.setFill(Color.rgb(255, 0, 0, 0.3));
-            card.setCursor(Cursor.DEFAULT);
-        });
+        content.getChildren().addAll(breakingBadge, titleLabel, descLabel, readMore);
+        layout.getChildren().addAll(imageRegion, content);
+        card.getChildren().add(layout);
 
-        // Click event
+        applyCardHoverAnimation(card, baseStyle, hoverStyle);
         card.setOnMouseClicked(e -> showNewsDetails(news));
 
-        card.getChildren().addAll(imageView, overlay, content);
         return card;
     }
 
     private StackPane createRegularNewsCard(News news) {
         StackPane card = new StackPane();
-        card.setPrefHeight(200);
-        card.setPrefWidth(440);
-        card.setStyle("-fx-background-color: transparent;");
+        card.setMaxWidth(Double.MAX_VALUE);
+        String baseStyle =
+            "-fx-background-color: #0C2133;" +
+            "-fx-background-radius: 14;" +
+            "-fx-border-color: #1E3A52;" +
+            "-fx-border-width: 1;" +
+            "-fx-border-radius: 14;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);";
+        String hoverStyle =
+            "-fx-background-color: #0C2133;" +
+            "-fx-background-radius: 14;" +
+            "-fx-border-color: #22D3EE;" +
+            "-fx-border-width: 1.5;" +
+            "-fx-border-radius: 14;" +
+            "-fx-effect: dropshadow(gaussian, rgba(34, 211, 238, 0.22), 14, 0, 0, 5);";
 
-        // Image
-        ImageView imageView = setupNewsImage(news, 440, 200);
-        
-        // Dark overlay
-        Rectangle overlay = new Rectangle(440, 200);
-        overlay.setFill(Color.rgb(42, 60, 95, 0.85));
+        VBox layout = new VBox(0);
+        layout.setMaxWidth(Double.MAX_VALUE);
 
-        // Content
-        VBox content = new VBox(10);
-        content.setPadding(new Insets(15));
-        content.setAlignment(Pos.BOTTOM_LEFT);
+        Region imageRegion = createCoverImageRegion(news.getImageUrl(), "/images/default_news.jpg", -1, 170, "13 13 0 0");
 
-        // Title
-        Label titleLabel = new Label(news.getTitle());
-        titleLabel.setStyle(
-            "-fx-font-size: 16px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-text-fill: white;"
-        );
-        titleLabel.setWrapText(true);
-        titleLabel.setMaxWidth(410);
+        VBox content = new VBox(6);
+        content.setPadding(new Insets(16));
+        content.setAlignment(Pos.TOP_LEFT);
 
-        // Date
         Label dateLabel = new Label(formatNewsDate(news.getCreatedAt()));
-        dateLabel.setStyle(
-            "-fx-font-size: 12px;" +
-            "-fx-text-fill: #cccccc;"
-        );
+        dateLabel.setStyle("-fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #22D3EE;");
 
-        content.getChildren().addAll(titleLabel, dateLabel);
+        Label titleLabel = new Label(news.getTitle());
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;");
+        titleLabel.setWrapText(true);
 
-        // Hover effect
-        card.setOnMouseEntered(e -> {
-            overlay.setFill(Color.rgb(42, 60, 95, 0.75));
-            card.setCursor(Cursor.HAND);
-        });
-        
-        card.setOnMouseExited(e -> {
-            overlay.setFill(Color.rgb(42, 60, 95, 0.85));
-            card.setCursor(Cursor.DEFAULT);
-        });
+        Label descLabel = new Label(news.getDescription());
+        descLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #CBD5E1;");
+        descLabel.setWrapText(true);
+        descLabel.setMaxHeight(42);
 
-        // Click event
+        content.getChildren().addAll(dateLabel, titleLabel, descLabel);
+        layout.getChildren().addAll(imageRegion, content);
+        card.getChildren().add(layout);
+
+        applyCardHoverAnimation(card, baseStyle, hoverStyle);
         card.setOnMouseClicked(e -> showNewsDetails(news));
 
-        card.getChildren().addAll(imageView, overlay, content);
         return card;
     }
 
@@ -1626,12 +1782,16 @@ public class MainController {
     }
 
     private void setupButtonStyles() {
-        // Setup button hover effects
-        setupButtonHoverEffect(newsAdminButton, "#2196F3", "#21CBF3");
-        setupButtonHoverEffect(marineSpeciesAdminButton, "#4CAF50", "#8BC34A");
-        setupButtonHoverEffect(recommendationAdminButton, "#FF9800", "#FFC107");
-        setupButtonHoverEffect(challengeAdminButton, "#F44336", "#E57373");
-        setupButtonHoverEffect(userAdminButton, "#9C27B0", "#BA68C8");
+        // Keep clean .admin-card-btn CSS styling and attach subtle hover-lift animations
+        Button[] adminButtons = {
+            newsAdminButton, marineSpeciesAdminButton, recommendationAdminButton,
+            challengeAdminButton, userAdminButton
+        };
+        for (Button btn : adminButtons) {
+            if (btn != null) {
+                applyCardHoverAnimation(btn, null, null);
+            }
+        }
     }
 
     private void setupLeaderboardAutoRefresh() {
@@ -1662,25 +1822,35 @@ public class MainController {
     private VBox createRecommendationPost(Recommendation recommendation) {
         try {
             VBox post = new VBox();
-            post.setSpacing(10); // Consistent spacing
-            post.setStyle("-fx-background-color: rgba(255, 255, 255, 0.7); " +
-                    "-fx-padding: 15; " +
-                    "-fx-background-radius: 15; " +
-                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 4);");
-            post.setPrefWidth(360); // Even smaller width for better fit
+            post.setSpacing(12);
+            String baseStyle = "-fx-background-color: #0C2133; " +
+                    "-fx-padding: 18; " +
+                    "-fx-background-radius: 16; " +
+                    "-fx-border-color: #1E3A52; " +
+                    "-fx-border-width: 1; " +
+                    "-fx-border-radius: 16; " +
+                    "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0, 0, 3);";
+            String hoverStyle = "-fx-background-color: #0C2133; " +
+                    "-fx-padding: 18; " +
+                    "-fx-background-radius: 16; " +
+                    "-fx-border-color: #22D3EE; " +
+                    "-fx-border-width: 1.5; " +
+                    "-fx-border-radius: 16; " +
+                    "-fx-effect: dropshadow(gaussian, rgba(34, 211, 238, 0.22), 16, 0, 0, 5);";
+            post.setPrefWidth(360);
             post.setMaxWidth(360);
-            post.setMinHeight(480); // Adjusted height
-            post.setAlignment(Pos.TOP_CENTER); // Center align all content
+            post.setMinHeight(480);
+            post.setAlignment(Pos.TOP_CENTER);
 
             // Title with container
-            VBox titleContainer = new VBox(); // Changed to VBox for better centering
+            VBox titleContainer = new VBox();
             titleContainer.setAlignment(Pos.CENTER);
-            titleContainer.setPadding(new Insets(0, 0, 5, 0));
+            titleContainer.setPadding(new Insets(0, 0, 4, 0));
 
             Label titleLabel = new Label(recommendation.getLocationName());
             titleLabel.setStyle("-fx-font-size: 18px; " +
                     "-fx-font-weight: bold; " +
-                    "-fx-text-fill: #1a2980; " +
+                    "-fx-text-fill: #F8FAFC; " +
                     "-fx-text-alignment: center;");
             titleLabel.setWrapText(true);
             titleLabel.setMaxWidth(320);
@@ -1688,10 +1858,9 @@ public class MainController {
 
             // Image container
             VBox imageContainer = new VBox();
-            imageContainer.setStyle("-fx-background-color: rgba(248, 249, 250, 0.5); " +
+            imageContainer.setStyle("-fx-background-color: #081826; " +
                     "-fx-padding: 8; " +
-                    "-fx-background-radius: 12; " +
-                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 4, 0, 0, 2);");
+                    "-fx-background-radius: 12;");
             imageContainer.setAlignment(Pos.CENTER);
 
             ImageView imageView = new ImageView();
@@ -1720,7 +1889,7 @@ public class MainController {
 
             // Description container
             VBox descContainer = new VBox();
-            descContainer.setStyle("-fx-background-color: rgba(248, 249, 250, 0.5); " +
+            descContainer.setStyle("-fx-background-color: #081826; " +
                     "-fx-padding: 10; " +
                     "-fx-background-radius: 12;");
             descContainer.setAlignment(Pos.CENTER);
@@ -1731,7 +1900,8 @@ public class MainController {
             descArea.setPrefRowCount(3);
             descArea.setPrefWidth(300);
             descArea.setStyle("-fx-background-color: transparent; " +
-                    "-fx-text-fill: #2c3e50; " +
+                    "-fx-control-inner-background: transparent; " +
+                    "-fx-text-fill: #CBD5E1; " +
                     "-fx-font-size: 13px; " +
                     "-fx-padding: 0; " +
                     "-fx-background-insets: 0; " +
@@ -1741,10 +1911,7 @@ public class MainController {
 
             // Rating Box
             HBox ratingBox = createRatingBox(recommendation);
-            ratingBox.setStyle("-fx-padding: 8; " +
-                    "-fx-background-color: rgba(248, 249, 250, 0.5); " +
-                    "-fx-background-radius: 12;");
-            ratingBox.setAlignment(Pos.CENTER); // Center align rating box
+            ratingBox.setAlignment(Pos.CENTER);
 
             // Button container
             HBox buttonContainer = new HBox();
@@ -1752,27 +1919,20 @@ public class MainController {
             buttonContainer.setPadding(new Insets(5, 0, 0, 0));
 
             Button discussButton = new Button("Diskusi Rekomendasi");
-            discussButton.setStyle("-fx-background-color: rgba(26, 41, 128, 0.8); " +
+            discussButton.setStyle("-fx-background-color: #F97316; " +
                     "-fx-text-fill: white; " +
                     "-fx-font-size: 13px; " +
-                    "-fx-padding: 8 20; " +
-                    "-fx-background-radius: 20; " +
-                    "-fx-cursor: hand; " +
-                    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 3, 0, 0, 1);");
+                    "-fx-font-weight: bold; " +
+                    "-fx-padding: 9 22; " +
+                    "-fx-background-radius: 10; " +
+                    "-fx-cursor: hand;");
 
-            // Hover effects
-            discussButton.setOnMouseEntered(e -> {
-                discussButton.setStyle(discussButton.getStyle()
-                        .replace("rgba(26, 41, 128, 0.8)", "rgba(42, 60, 95, 0.9)")
-                        .replace("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 3, 0, 0, 1)",
-                                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 4, 0, 0, 2)"));
-            });
-            discussButton.setOnMouseExited(e -> {
-                discussButton.setStyle(discussButton.getStyle()
-                        .replace("rgba(42, 60, 95, 0.9)", "rgba(26, 41, 128, 0.8)")
-                        .replace("-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 4, 0, 0, 2)",
-                                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 3, 0, 0, 1)"));
-            });
+            discussButton.setOnMouseEntered(e ->
+                discussButton.setStyle("-fx-background-color: #FB923C; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 9 22; -fx-background-radius: 10; -fx-cursor: hand;")
+            );
+            discussButton.setOnMouseExited(e ->
+                discussButton.setStyle("-fx-background-color: #F97316; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 9 22; -fx-background-radius: 10; -fx-cursor: hand;")
+            );
 
             discussButton.setOnAction(e -> openDiscussion(recommendation));
             buttonContainer.getChildren().add(discussButton);
@@ -1792,6 +1952,7 @@ public class MainController {
             VBox.setMargin(ratingBox, new Insets(5, 0, 5, 0));
             VBox.setMargin(buttonContainer, new Insets(5, 0, 0, 0));
 
+            applyCardHoverAnimation(post, baseStyle, hoverStyle);
             return post;
         } catch (Exception e) {
             System.err.println("Error creating recommendation post: " + e.getMessage());
@@ -1861,26 +2022,26 @@ public class MainController {
         HBox ratingBox = new HBox(10); // Reduced spacing
         ratingBox.setAlignment(Pos.CENTER);
         ratingBox.setPrefHeight(60); // Reduced height
-        ratingBox.setStyle("-fx-background-color: rgba(26, 41, 128, 0.05); " +
-                "-fx-padding: 8 12; " + // Reduced padding
-                "-fx-background-radius: 10; " +
-                "-fx-border-color: rgba(26, 41, 128, 0.1); " +
-                "-fx-border-radius: 10; " +
+        ratingBox.setStyle("-fx-background-color: #081826; " +
+                "-fx-padding: 8 12; " +
+                "-fx-background-radius: 12; " +
+                "-fx-border-color: #1E3A52; " +
+                "-fx-border-radius: 12; " +
                 "-fx-border-width: 1;");
 
         // Left section: Current Rating Display (smaller)
         VBox ratingDisplay = new VBox(3); // Reduced spacing
         ratingDisplay.setAlignment(Pos.CENTER);
         ratingDisplay.setPrefWidth(80); // Reduced width
-        ratingDisplay.setStyle("-fx-background-color: rgba(255, 255, 255, 0.7); " +
-                "-fx-padding: 5; " + // Reduced padding
+        ratingDisplay.setStyle("-fx-background-color: #0C2133; " +
+                "-fx-padding: 5; " +
                 "-fx-background-radius: 8;");
 
         Label ratingLabel = new Label("Rating");
-        ratingLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666; -fx-font-weight: bold;");
+        ratingLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #94A3B8; -fx-font-weight: bold;");
 
         Label ratingValueLabel = new Label(String.format("%.1f", recommendation.getRating()));
-        ratingValueLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1a2980;");
+        ratingValueLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #22D3EE;");
 
         ratingDisplay.getChildren().addAll(ratingLabel, ratingValueLabel);
 
@@ -1888,22 +2049,23 @@ public class MainController {
         HBox starsBox = new HBox(2); // Reduced spacing
         starsBox.setAlignment(Pos.CENTER);
         starsBox.setPrefWidth(100); // Reduced width
-        starsBox.setStyle("-fx-background-color: rgba(255, 255, 255, 0.7); " +
+        starsBox.setStyle("-fx-background-color: #0C2133; " +
                 "-fx-padding: 5; " + // Reduced padding
                 "-fx-background-radius: 8;");
 
         for (int i = 0; i < 5; i++) {
             Label starLabel = new Label(i < recommendation.getRating() ? "★" : "☆");
             starLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: " + // Reduced font size
-                    (i < recommendation.getRating() ? "#FFD700" : "#CCCCCC") + ";");
+                    (i < recommendation.getRating() ? "#FBBF24" : "#334155") + ";");
             starsBox.getChildren().add(starLabel);
         }
 
         // Right section: Rating Input (smaller)
         VBox ratingInputSection = new VBox(3); // Reduced spacing
         ratingInputSection.setAlignment(Pos.CENTER);
-        ratingInputSection.setPrefWidth(100); // Reduced width
-        ratingInputSection.setStyle("-fx-background-color: rgba(255, 255, 255, 0.7); " +
+        ratingInputSection.setMinWidth(124);
+        ratingInputSection.setPrefWidth(128);
+        ratingInputSection.setStyle("-fx-background-color: #0C2133; " +
                 "-fx-padding: 5; " + // Reduced padding
                 "-fx-background-radius: 8;");
 
@@ -1911,20 +2073,20 @@ public class MainController {
         ComboBox<Integer> ratingInput = new ComboBox<>();
         ratingInput.getItems().addAll(1, 2, 3, 4, 5);
         ratingInput.setPromptText("Rate");
-        ratingInput.setStyle("-fx-font-size: 11px; " + // Reduced font size
-                "-fx-background-color: white; " +
+        ratingInput.setStyle("-fx-font-size: 11px; " +
+                "-fx-background-color: #071726; " +
                 "-fx-background-radius: 6; " +
                 "-fx-border-radius: 6; " +
-                "-fx-border-color: #1a2980; " +
+                "-fx-border-color: #1E3A52; " +
                 "-fx-border-width: 1;");
-        ratingInput.setPrefWidth(60); // Reduced width
+        ratingInput.setPrefWidth(72); // Enough room for prompt text without ellipsis
 
         // Submit Button (smaller)
         Button submitButton = new Button("Rate");
-        submitButton.setStyle("-fx-background-color: #1a2980; " +
+        submitButton.setStyle("-fx-background-color: #F97316; " +
                 "-fx-text-fill: white; " +
-                "-fx-font-size: 11px; " + // Reduced font size
-                "-fx-padding: 4 10; " + // Reduced padding
+                "-fx-font-size: 11px; " +
+                "-fx-padding: 4 10; " +
                 "-fx-background-radius: 6; " +
                 "-fx-cursor: hand; " +
                 "-fx-font-weight: bold;");
@@ -1932,13 +2094,11 @@ public class MainController {
         // Hover effects for submit button
         submitButton.setOnMouseEntered(e -> {
             submitButton.setStyle(submitButton.getStyle()
-                    .replace("#1a2980", "#2a3c5f"));
-            submitButton.setEffect(new javafx.scene.effect.DropShadow(3, Color.rgb(0, 0, 0, 0.2))); // Reduced shadow
+                    .replace("#F97316", "#FB923C"));
         });
         submitButton.setOnMouseExited(e -> {
             submitButton.setStyle(submitButton.getStyle()
-                    .replace("#2a3c5f", "#1a2980"));
-            submitButton.setEffect(null);
+                    .replace("#FB923C", "#F97316"));
         });
 
         // Handle user login state
@@ -1970,7 +2130,7 @@ public class MainController {
                             for (int i = 0; i < 5; i++) {
                                 Label starLabel = new Label(i < newAverage ? "★" : "☆");
                                 starLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: " + // Reduced font size
-                                        (i < newAverage ? "#FFD700" : "#CCCCCC") + ";");
+                                        (i < newAverage ? "#FBBF24" : "#334155") + ";");
                                 starsBox.getChildren().add(starLabel);
                             }
 
@@ -1994,7 +2154,7 @@ public class MainController {
 
             // Add login prompt with icon (smaller)
             Label loginPrompt = new Label("⚠️ Login untuk rating");
-            loginPrompt.setStyle("-fx-font-size: 10px; -fx-text-fill: #666666; -fx-font-weight: bold;");
+            loginPrompt.setStyle("-fx-font-size: 10px; -fx-text-fill: #94A3B8; -fx-font-weight: bold;");
             ratingInputSection.getChildren().add(loginPrompt);
         }
 
@@ -2059,14 +2219,15 @@ public class MainController {
                 noResultsBox.setPadding(new Insets(50, 0, 0, 0));
 
                 Label noResultsLabel = new Label("Tidak ada hasil yang ditemukan");
-                noResultsLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #666666;");
+                noResultsLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #94A3B8;");
 
                 Button clearSearchButton = new Button("Tampilkan Semua");
-                clearSearchButton.setStyle("-fx-background-color: #1a2980; " +
+                clearSearchButton.setStyle("-fx-background-color: #F97316; " +
                         "-fx-text-fill: white; " +
                         "-fx-padding: 8 20; " +
-                        "-fx-background-radius: 20; " +
+                        "-fx-background-radius: 10; " +
                         "-fx-cursor: hand; " +
+                        "-fx-font-weight: bold; " +
                         "-fx-font-size: 14px;");
                 clearSearchButton.setOnAction(e -> {
                     recommendationSearchField.clear();

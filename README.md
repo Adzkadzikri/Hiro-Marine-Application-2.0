@@ -1,99 +1,30 @@
-<div align="center">
-  <img src="src/main/resources/images/logo.png" alt="Hiro's Marine Logo" width="150"/>
+# Hiro's Marine Application 2.0
 
-  # 🌊 Hiro's Marine Application
-  
-  **A gamified educational desktop platform for marine conservation and sustainable ocean resources.**
-</div>
+Aplikasi desktop edukasi dan konservasi kelautan berbasis **JavaFX 22** dan **MySQL**, yang dikembangkan sebagai fork dan pembaruan menyeluruh dari [seipaa/Hiro-Marine-Application](https://github.com/seipaa/Hiro-Marine-Application).
 
----
+## Pembaruan Utama (v2.0)
 
-## 📖 Tentang Aplikasi
+- **Tema Abyssal Deep-Sea Editorial**: Perombakan total UI/UX di seluruh layar (`Login`, `Register`, halaman utama, profil pengguna, berita, spesies laut, rekomendasi, dan *challenge*) dengan palet laut dalam (`#06131F` kanvas, `#0C2133` permukaan kartu, `#1E3A52` garis tipis, aksen bioluminesen *cyan* `#22D3EE`, dan tombol aksi *coral* `#F97316`).
+- **Stylesheet Eksternal Konsisten**: Memindahkan gaya sub-halaman ke `src/main/resources/styles/abyssal-sub.css` agar seluruh `TextField`, `TextArea`, `ComboBox`, dropdown popup, dan `TabPane` tampil gelap dan kontras.
+- **Animasi & Responsivitas**: Layout *split-screen* responsif saat jendela diperbesar (*maximize*), animasi transisi *slide + fade* antara `Login` ↔ `Register`, transisi antar-tab (`220ms`), serta efek *hover-lift* pada kartu konten.
+- **Ikon Vektor Leaderboard & Avatar Modern**: Mengganti emoji gelap pada Leaderboard dengan ikon vektor `SVGPath` piala emas dan lencana angka kontras (`1`, `2`, `3`), serta mengganti ikon avatar default dengan siluet vektor *cyan*.
+- **Upload Foto Profil**: User dapat mengunggah atau menghapus foto profil (PNG, JPG, JPEG maks. 5 MB) yang dipotong persegi ke tengah berbentuk bulat, disimpan ke kolom `profile_image` (`LONGBLOB`) di MySQL, dan langsung diperbarui di bilah navigasi utama.
 
-**Hiro’s Marine** adalah sebuah aplikasi desktop berbasis JavaFX yang berfokus pada pelestarian dan pemanfaatan berkelanjutan sumber daya kelautan dan samudera (utamanya di wilayah Jawa) melalui pendekatan edukatif dan interaktif. 
+## Teknologi
 
-Aplikasi ini bertujuan untuk meningkatkan kesadaran lingkungan laut serta memotivasi penggunanya untuk berkontribusi secara nyata dengan membangun rasa kompetitif yang sehat dan kepedulian komunitas.
+- Java 22+ & JavaFX 22
+- Apache Maven
+- MySQL / MariaDB (XAMPP lokal)
 
----
+## Cara Menjalankan
 
-## ✨ Fitur Utama (Key Features)
+1. Jalankan layanan **MySQL** lokal (misalnya melalui XAMPP pada port `3306`).
+2. Buat database bernama `hiros_marine` dan sesuaikan tabel (termasuk kolom `profile_image LONGBLOB NULL` pada tabel `user_profiles`).
+3. Jalankan aplikasi melalui Maven:
+   ```bash
+   mvn javafx:run
+   ```
 
-- **📚 Ensiklopedia Flora & Fauna Laut (Marine Encyclopedia):** Akses informasi terkini seputar keberlanjutan ekosistem laut.
-- **📰 Berita & Artikel Edukatif (News & Articles):** Baca artikel pengetahuan, tonton video interaktif, dan dapatkan berita terbaru terkait kelautan.
-- **🎮 Tantangan Kompetitif (Gamified Challenges):** Ikuti misi pelestarian lingkungan laut (seperti membersihkan pantai) dan bersaing di *leaderboard antarkota*.
-- **📍 Rekomendasi Lokasi (Discovery & Contributions):** Unggah, nilai, dan rekomendasikan tempat wisata atau area kawasan konservasi laut potensial dengan berbagi pengalaman melalui foto serta koordinat lokasi.
-- **👥 Manajemen Pengguna & Admin:** Profil pengguna interaktif beserta panel admin lengkap untuk memodifikasi tantangan, spesies laut, berita, dan mengelola pengguna.
+## Atribusi
 
----
-
-## 🛠️ Teknologi yang Digunakan (Tech Stack)
-
-Aplikasi ini dibangun menggunakan tumpukan teknologi modern untuk aplikasi Java Desktop:
-- **Core:** Java 17 / 22
-- **UI Framework:** JavaFX 22 & Gluon Charm Glisten
-- **Styling & Forms:** FormsFX
-- **Database:** MySQL 8.0.33
-- **Connection Pooling:** HikariCP
-- **Asynchronous Data:** RxJava3
-- **Caching:** Caffeine
-- **Utilities:** ZXing (Barcode/QR processing), SLF4J (Logging), Spring Boot Starters (Untuk test dan dependensi utilitas)
-
----
-
-## ⚙️ Persyaratan Sistem (Prerequisites)
-
-Sebelum menjalankan aplikasi, pastikan sistem Anda telah ter-install:
-- [Java Development Kit (JDK) 17](https://jdk.java.net/17/) atau yang lebih baru.
-- [Apache Maven](https://maven.apache.org/) (versi 3.6+).
-- [MySQL Server](https://dev.mysql.com/downloads/mysql/) yang berjalan di sistem Anda.
-
----
-
-## 🚀 Instalasi dan Konfigurasi (Setup & Run)
-
-### 1. Kloning Repositori
-```bash
-git clone https://github.com/seipaa/Hiro-Marine-Application.git
-cd Hiro-Marine-Application
-```
-
-### 2. Konfigurasi Database (MySQL)
-Secara default, aplikasi mengharapkan kredensial dan konfigurasi database berikut (berada di kelas `utils.ConnectionPool.java`):
-- **Database Name:** `hiros_marine`
-- **Port:** `3300` (silakan sesuaikan jika MySQL Anda di port `3306`)
-- **Username:** `root`
-- **Password:** `humility`
-
-**Langkah:**
-1. Buka MySQL Anda (via terminal/XAMPP/MySQL Workbench).
-2. Buat database: `CREATE DATABASE hiros_marine;`
-3. Impor skema SQL jika tersedia.
-4. *Penting:* Jika kredensial lokal Anda berbeda, buka *file* `src/main/java/utils/ConnectionPool.java` dan perbarui konfigurasi `HikariConfig` Anda.
-
-### 3. Build & Run Aplikasi
-Gunakan Maven wrapper bawaan untuk menjalankan aplikasi:
-```bash
-# Untuk membersihkan dan meng-compile project
-mvn clean install
-
-# Untuk menjalankan JavaFX App
-mvn javafx:run
-```
-
-
-## 🗂️ Struktur Proyek
-
-Berikut adalah kilasan letak *source code* utama di dalam direktori `src/main/java`:
-- 📂 `controllers/`: Mengelola *logic view* JavaFX (Login, Admin, User Profile, Challenge).
-- 📂 `models/`: Objek kelas data utama (User, Admin, Challenge, MarineSpecies, Lokasi, dll).
-- 📂 `utils/`: Utilitas aplikasi termasuk koneksi Database dengan `ConnectionPool`.
-- 📂 `dao/`: Objek akses data (Data Access Object) untuk eksekusi kueri ke basis data.
-- 📄 `HiroMarineApp.java`: *Entry-point* (kelas utama) dari aplikasi desktop ini.
-
-Desain Layout antarmuka berada di `src/main/resources/fxml/`.
-
----
-
-<div align="center">
-  <sub>Dibuat dengan ❤️ untuk Kelestarian Ekosistem Laut.</sub>
-</div>
+Proyek asli dibuat oleh [seipaa/Hiro-Marine-Application](https://github.com/seipaa/Hiro-Marine-Application). Versi ini (`Hiro-Marine-Application-2.0`) dikembangkan sebagai fork dengan perombakan UI/UX, perbaikan bug *listener* tab, dukungan foto profil pengguna, serta migrasi konfigurasi ke MySQL lokal.

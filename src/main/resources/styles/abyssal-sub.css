@@ -1,0 +1,271 @@
+/* ============================================================================
+   HIRO'S MARINE APPLICATION — ABYSSAL DEEP-SEA EDITORIAL (abyssal-sub.css)
+   External stylesheet for ALL sub-windows:
+   user_profile.fxml, RecomDiscuss.fxml, challenge_details.fxml, news_details.fxml
+   ============================================================================ */
+
+.root {
+    -fx-background-color: #06131F;
+    -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    -fx-text-fill: #F1F5F9;
+}
+
+/* ---- ScrollPanes ---- */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
+    -fx-background-color: #1E3A52;
+    -fx-background-radius: 6;
+}
+
+.scroll-bar:vertical .thumb:hover, .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #22D3EE;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+/* ---- Modern Dark Tabs (User Profile) ---- */
+.tab-pane .tab-header-area {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 10 0;
+}
+
+.tab-pane .tab-header-background {
+    -fx-background-color: #0C2133;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-padding: 9 20;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.tab-pane .tab:hover .tab-label {
+    -fx-text-fill: #F1F5F9;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: rgba(34, 211, 238, 0.14);
+    -fx-border-color: transparent transparent #22D3EE transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.tab-pane .tab-label {
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #22D3EE;
+}
+
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-width: 0;
+}
+
+/* ---- Form Labels ---- */
+.field-label {
+    -fx-text-fill: #CBD5E1;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+}
+
+/* ---- TextField, TextArea & ComboBox (100% Dark Readable!) ---- */
+.text-field {
+    -fx-background-color: #071726;
+    -fx-text-fill: #F1F5F9;
+    -fx-prompt-text-fill: #64748B;
+    -fx-highlight-fill: rgba(34, 211, 238, 0.35);
+    -fx-highlight-text-fill: #FFFFFF;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 13;
+    -fx-font-size: 13.5px;
+}
+
+.text-field:focused {
+    -fx-background-color: #091D2F;
+    -fx-border-color: #22D3EE;
+    -fx-effect: dropshadow(gaussian, rgba(34, 211, 238, 0.22), 8, 0, 0, 0);
+}
+
+.text-area {
+    -fx-background-color: #071726;
+    -fx-control-inner-background: #071726;
+    -fx-text-fill: #F1F5F9;
+    -fx-prompt-text-fill: #64748B;
+    -fx-highlight-fill: rgba(34, 211, 238, 0.35);
+    -fx-highlight-text-fill: #FFFFFF;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 4;
+    -fx-font-size: 13.5px;
+}
+
+.text-area .content {
+    -fx-background-color: #071726;
+    -fx-background-radius: 10;
+    -fx-padding: 8 10;
+}
+
+.text-area:focused {
+    -fx-border-color: #22D3EE;
+    -fx-background-color: #091D2F;
+    -fx-control-inner-background: #091D2F;
+}
+
+.text-area:focused .content {
+    -fx-background-color: #091D2F;
+}
+
+.text-area.readonly-box {
+    -fx-background-color: #081826;
+    -fx-control-inner-background: #081826;
+    -fx-text-fill: #CBD5E1;
+}
+
+.text-area.readonly-box .content {
+    -fx-background-color: #081826;
+}
+
+/* ComboBox */
+.combo-box {
+    -fx-background-color: #071726;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 4 8;
+    -fx-font-size: 13.5px;
+}
+
+.combo-box:focused {
+    -fx-border-color: #22D3EE;
+    -fx-background-color: #091D2F;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #F1F5F9;
+    -fx-background-color: transparent;
+}
+
+.combo-box .arrow {
+    -fx-background-color: #94A3B8;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #0C2133;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1;
+}
+
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: #0C2133;
+    -fx-text-fill: #F1F5F9;
+    -fx-padding: 8 12;
+}
+
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:filled:selected {
+    -fx-background-color: #102B42;
+    -fx-text-fill: #22D3EE;
+}
+
+/* ---- Buttons ---- */
+.save-button {
+    -fx-background-color: linear-gradient(to right, #F97316, #EA580C);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 11 26;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(249, 115, 22, 0.28), 10, 0, 0, 3);
+}
+
+.save-button:hover {
+    -fx-background-color: linear-gradient(to right, #FB923C, #F97316);
+}
+
+.logout-button {
+    -fx-background-color: rgba(251, 113, 133, 0.14);
+    -fx-border-color: rgba(251, 113, 133, 0.45);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: #FB7185;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 24;
+    -fx-cursor: hand;
+}
+
+.logout-button:hover {
+    -fx-background-color: #FB7185;
+    -fx-text-fill: #06131F;
+}
+
+.btn-cyan {
+    -fx-background-color: rgba(34, 211, 238, 0.12);
+    -fx-border-color: rgba(34, 211, 238, 0.45);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: #67E8F9;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+}
+
+.btn-cyan:hover {
+    -fx-background-color: #22D3EE;
+    -fx-text-fill: #06131F;
+}
+
+.btn-coral {
+    -fx-background-color: linear-gradient(to right, #F97316, #EA580C);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 22;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+
+.btn-coral:hover {
+    -fx-background-color: linear-gradient(to right, #FB923C, #F97316);
+}

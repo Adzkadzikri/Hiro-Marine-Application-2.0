@@ -103,28 +103,44 @@ public class DiscussionController {
     }
 
     private VBox createDiscussionCard(RecomDiscuss discussion) {
-        VBox card = new VBox(10);
-        card.setStyle("-fx-background-color: rgba(255, 255, 255, 0.9); " +
-                "-fx-padding: 15; " +
-                "-fx-background-radius: 10; " +
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 0);");
+        VBox card = new VBox(8);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle("-fx-background-color: #0C2133; " +
+                "-fx-border-color: #1E3A52; " +
+                "-fx-border-width: 1; " +
+                "-fx-border-radius: 14; " +
+                "-fx-background-radius: 14; " +
+                "-fx-padding: 14 16;");
 
-        // User info and timestamp
+        javafx.scene.layout.HBox header = new javafx.scene.layout.HBox(10);
+        header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+        String initials = (discussion.getUserName() != null && !discussion.getUserName().isEmpty())
+                ? discussion.getUserName().substring(0, 1).toUpperCase() : "U";
+        Label avatar = new Label(initials);
+        avatar.setAlignment(javafx.geometry.Pos.CENTER);
+        avatar.setMinSize(30, 30);
+        avatar.setMaxSize(30, 30);
+        avatar.setStyle("-fx-background-color: rgba(34, 211, 238, 0.16); " +
+                "-fx-border-color: rgba(34, 211, 238, 0.45); " +
+                "-fx-border-radius: 15; -fx-background-radius: 15; " +
+                "-fx-text-fill: #67E8F9; -fx-font-weight: bold; -fx-font-size: 12px;");
+
+        VBox meta = new VBox(1);
         Label userLabel = new Label(discussion.getUserName());
-        userLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #1a2980;");
-
+        userLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #22D3EE; -fx-font-size: 13.5px;");
         Label timeLabel = new Label(formatTimestamp(discussion.getTimestamp()));
-        timeLabel.setStyle("-fx-text-fill: #666666; -fx-font-size: 12px;");
+        timeLabel.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
+        meta.getChildren().addAll(userLabel, timeLabel);
 
-        // Add user info first
-        card.getChildren().addAll(userLabel, timeLabel);
+        header.getChildren().addAll(avatar, meta);
+        card.getChildren().add(header);
 
-        // Add image if exists (sekarang di posisi atas)
         if (discussion.getImageData() != null) {
             try {
                 Image image = new Image(new ByteArrayInputStream(discussion.getImageData()));
                 ImageView imageView = new ImageView(image);
-                imageView.setFitWidth(200);
+                imageView.setFitWidth(240);
                 imageView.setPreserveRatio(true);
                 card.getChildren().add(imageView);
             } catch (Exception e) {
@@ -132,10 +148,9 @@ public class DiscussionController {
             }
         }
 
-        // Discussion content (sekarang di posisi bawah)
         Label contentLabel = new Label(discussion.getDescription());
         contentLabel.setWrapText(true);
-        contentLabel.setStyle("-fx-text-fill: #2c3e50;");
+        contentLabel.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 13.5px; -fx-padding: 2 0 0 0;");
         card.getChildren().add(contentLabel);
 
         return card;

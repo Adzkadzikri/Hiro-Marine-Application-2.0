@@ -10,8 +10,13 @@ public class UserProfile {
     private String instagram;
     private String twitter;
     private String bio;
+    private byte[] profileImage;
 
     public UserProfile(int userId, String username, String nickname, String gender, int age, String email, String instagram, String twitter, String bio) {
+        this(userId, username, nickname, gender, age, email, instagram, twitter, bio, null);
+    }
+
+    public UserProfile(int userId, String username, String nickname, String gender, int age, String email, String instagram, String twitter, String bio, byte[] profileImage) {
         this.userId = userId;
         this.username = username;
         this.nickname = nickname;
@@ -21,6 +26,7 @@ public class UserProfile {
         this.instagram = instagram;
         this.twitter = twitter;
         this.bio = bio;
+        this.profileImage = profileImage;
     }
 
     // Getters
@@ -33,6 +39,7 @@ public class UserProfile {
     public String getInstagram() { return instagram; }
     public String getTwitter() { return twitter; }
     public String getBio() { return bio; }
+    public byte[] getProfileImage() { return profileImage; }
 
     // Setters
     public void setUserId(int userId) { this.userId = userId; }
@@ -44,4 +51,5 @@ public class UserProfile {
     public void setInstagram(String instagram) { this.instagram = instagram; }
     public void setTwitter(String twitter) { this.twitter = twitter; }
     public void setBio(String bio) { this.bio = bio; }
+    public void setProfileImage(byte[] profileImage) { this.profileImage = profileImage; }
 }

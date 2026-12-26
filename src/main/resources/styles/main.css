@@ -1,92 +1,283 @@
+/* ============================================================================
+   HIRO'S MARINE APPLICATION — ABYSSAL DEEP-SEA EDITORIAL (main.css)
+   Canvas #06131F | Header #081826 | Surface #0C2133 | Border #1E3A52
+   Cyan #22D3EE | Coral #F97316 | Text #F8FAFC / #94A3B8
+   ============================================================================ */
+
 .root {
-    -fx-background-color: black;
+    -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    -fx-background-color: #06131F;
+    -fx-text-fill: #F1F5F9;
 }
 
-/* Style untuk ImageView background */
-.background-image {
-    -fx-background-size: cover;
-    -fx-background-position: center;
-    -fx-background-repeat: no-repeat;
+.main-bg-layer {
+    -fx-background-color: linear-gradient(to bottom right, #040D16, #06131F, #091E30);
 }
 
-/* Style untuk overlay */
-.background-overlay {
-    -fx-fill: linear-gradient(to bottom, rgba(26,34,56,0.85), rgba(26,34,56,0.95));
-}
-
-/* Tambahkan style untuk area komentar */
-.comment-area {
-    -fx-pref-height: 60px; /* Mengecilkan tinggi area input komentar */
-    -fx-font-size: 13px;
-    -fx-wrap-text: true;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-}
-
-.comment-button {
-    -fx-background-color: #2a9d8f;
-    -fx-text-fill: white;
-    -fx-font-size: 14px;
-    -fx-padding: 10 20;
-    -fx-background-radius: 20;
-    -fx-cursor: hand;
-    -fx-margin-top: 10px;
-}
-
-.close-button {
-    -fx-background-color: #2a9d8f;
-    -fx-text-fill: white;
-    -fx-font-size: 14px;
-    -fx-padding: 8 30;
-    -fx-background-radius: 20;
-    -fx-cursor: hand;
-    -fx-margin-top: 5px;
-}
-
-/* Modern TabPane Styling */
-.tab-pane {
-    -fx-tab-min-width: 100px;
+.main-overlay {
     -fx-background-color: transparent;
 }
 
-.tab-pane .tab-header-area {
-    -fx-background-color: transparent;
-    -fx-padding: 0 0 0 0;
+/* ---- Top Navbar ---- */
+.top-header {
+    -fx-background-color: #081826;
+    -fx-border-color: transparent transparent #1E3A52 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 28 12 28;
 }
 
-.tab-pane .tab-header-background {
-    -fx-background-color: rgba(255, 255, 255, 0.05);
+.brand-icon-box {
+    -fx-background-color: rgba(34, 211, 238, 0.12);
+    -fx-border-color: rgba(34, 211, 238, 0.35);
+    -fx-border-width: 1;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 6;
 }
 
-.tab {
-    -fx-background-color: transparent;
-    -fx-padding: 15 25;
-    -fx-cursor: hand;
-}
-
-.tab .tab-label {
-    -fx-text-fill: rgba(255, 255, 255, 0.7);
-    -fx-font-size: 14px;
+.brand-title {
+    -fx-text-fill: #F8FAFC;
+    -fx-font-size: 19px;
     -fx-font-weight: bold;
 }
 
-.tab:selected {
-    -fx-background-color: rgba(255, 255, 255, 0.1);
+.brand-badge {
+    -fx-background-color: rgba(34, 211, 238, 0.12);
+    -fx-border-color: rgba(34, 211, 238, 0.40);
+    -fx-border-width: 1;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-padding: 3 10;
+    -fx-text-fill: #67E8F9;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
 }
 
-.tab:selected .tab-label {
-    -fx-text-fill: white;
+/* ---- Profile Pill Button ---- */
+.profile-pill-btn {
+    -fx-background-color: #0C2133;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1;
+    -fx-border-radius: 28;
+    -fx-background-radius: 28;
+    -fx-padding: 5 16 5 8;
+    -fx-cursor: hand;
 }
 
-.tab:hover .tab-label {
-    -fx-text-fill: white;
+.profile-pill-btn:hover {
+    -fx-background-color: #102B42;
+    -fx-border-color: #22D3EE;
 }
 
-.tab-pane > .tab-header-area > .headers-region > .tab {
-    -fx-background-insets: 0;
-    -fx-border-width: 0;
+.profile-pill-name {
+    -fx-text-fill: #F8FAFC;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.profile-pill-sub {
+    -fx-text-fill: #22D3EE;
+    -fx-font-size: 10.5px;
+}
+
+/* ---- TabPane Navigation ---- */
+.tab-pane .tab-header-area {
+    -fx-background-color: #081826;
+    -fx-padding: 4 28 0 28;
+}
+
+.tab-pane .tab-header-background {
+    -fx-background-color: #081826;
+    -fx-border-color: transparent transparent #1E3A52 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 10 20 12 20;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 0 0 2.5 0;
+    -fx-cursor: hand;
+}
+
+.tab-pane .tab:hover .tab-label {
+    -fx-text-fill: #F1F5F9;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #22D3EE transparent;
+    -fx-border-width: 0 0 2.5 0;
+}
+
+.tab-pane .tab-label {
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #22D3EE;
 }
 
 .tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
     -fx-border-width: 0;
-} 
+}
+
+/* ---- Content Panels (Deep Editorial Surface) ---- */
+.glass-panel {
+    -fx-background-color: rgba(10, 26, 41, 0.78);
+    -fx-background-radius: 16;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 20, 0, 0, 8);
+}
+
+.section-title {
+    -fx-text-fill: #F8FAFC;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.section-subtitle {
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 13px;
+}
+
+/* ---- Leaderboard Card ---- */
+.leaderboard-card {
+    -fx-background-color: #0C2133;
+    -fx-background-radius: 16;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 18, 0, 0, 6);
+}
+
+.leaderboard-row {
+    -fx-background-color: #081826;
+    -fx-background-radius: 12;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 10 12;
+}
+
+/* ---- Search Fields ---- */
+.ocean-search-field {
+    -fx-background-color: #071726;
+    -fx-text-fill: #F1F5F9;
+    -fx-prompt-text-fill: #64748B;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 9 14;
+    -fx-font-size: 13px;
+}
+
+.ocean-search-field:focused {
+    -fx-background-color: #091D2F;
+    -fx-border-color: #22D3EE;
+}
+
+/* ---- Primary Buttons (Editorial Coral CTA) ---- */
+.ocean-primary-btn {
+    -fx-background-color: linear-gradient(to right, #F97316, #EA580C);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 9 20;
+    -fx-cursor: hand;
+}
+
+.ocean-primary-btn:hover {
+    -fx-background-color: linear-gradient(to right, #FB923C, #F97316);
+}
+
+/* ---- Admin Panel Buttons ---- */
+.admin-card-btn {
+    -fx-background-color: #0C2133;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+    -fx-text-fill: #F1F5F9;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 22 28;
+    -fx-min-width: 220;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.30), 12, 0, 0, 4);
+}
+
+.admin-card-btn:hover {
+    -fx-background-color: #102B42;
+    -fx-border-color: #22D3EE;
+    -fx-text-fill: #67E8F9;
+}
+
+/* ---- ScrollPanes & Scrollbars ---- */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
+    -fx-background-color: #1E3A52;
+    -fx-background-radius: 6;
+}
+
+.scroll-bar:vertical .thumb:hover, .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #22D3EE;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #F1F5F9;
+    -fx-background-color: transparent;
+}
+
+.combo-box .arrow {
+    -fx-background-color: #94A3B8;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #0C2133;
+    -fx-border-color: #1E3A52;
+    -fx-border-width: 1;
+}
+
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: #0C2133;
+    -fx-text-fill: #F1F5F9;
+    -fx-padding: 6 12;
+}
+
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:filled:selected {
+    -fx-background-color: #102B42;
+    -fx-text-fill: #22D3EE;
+}
