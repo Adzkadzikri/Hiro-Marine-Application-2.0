@@ -2017,77 +2017,80 @@ public class MainController {
         }
     }
 
+    private void renderStarIcons(HBox starsBox, double rating) {
+        starsBox.getChildren().clear();
+        String starPath = "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z";
+        for (int i = 0; i < 5; i++) {
+            SVGPath star = new SVGPath();
+            star.setContent(starPath);
+            star.setScaleX(0.78);
+            star.setScaleY(0.78);
+            star.setFill(Color.web(i < Math.round(rating) ? "#FBBF24" : "#334155"));
+            starsBox.getChildren().add(star);
+        }
+    }
+
     private HBox createRatingBox(Recommendation recommendation) {
-        // Main container with reduced height
-        HBox ratingBox = new HBox(10); // Reduced spacing
+        HBox ratingBox = new HBox();
         ratingBox.setAlignment(Pos.CENTER);
-        ratingBox.setPrefHeight(60); // Reduced height
+        ratingBox.setMaxWidth(Double.MAX_VALUE);
         ratingBox.setStyle("-fx-background-color: #081826; " +
-                "-fx-padding: 8 12; " +
+                "-fx-padding: 10 14; " +
                 "-fx-background-radius: 12; " +
                 "-fx-border-color: #1E3A52; " +
                 "-fx-border-radius: 12; " +
                 "-fx-border-width: 1;");
 
-        // Left section: Current Rating Display (smaller)
-        VBox ratingDisplay = new VBox(3); // Reduced spacing
-        ratingDisplay.setAlignment(Pos.CENTER);
-        ratingDisplay.setPrefWidth(80); // Reduced width
-        ratingDisplay.setStyle("-fx-background-color: #0C2133; " +
-                "-fx-padding: 5; " +
-                "-fx-background-radius: 8;");
+        VBox layout = new VBox(8);
+        layout.setAlignment(Pos.CENTER);
+        HBox.setHgrow(layout, Priority.ALWAYS);
 
-        Label ratingLabel = new Label("Rating");
-        ratingLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #94A3B8; -fx-font-weight: bold;");
+        // Row 1: Average rating value + crisp vector 5 stars
+        HBox topRow = new HBox(10);
+        topRow.setAlignment(Pos.CENTER_LEFT);
 
+        HBox ratingDisplay = new HBox(6);
+        ratingDisplay.setAlignment(Pos.CENTER_LEFT);
         Label ratingValueLabel = new Label(String.format("%.1f", recommendation.getRating()));
-        ratingValueLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #22D3EE;");
+        ratingValueLabel.setStyle("-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #22D3EE;");
+        Label ratingLabel = new Label("/ 5.0");
+        ratingLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #94A3B8; -fx-font-weight: bold;");
+        ratingDisplay.getChildren().addAll(ratingValueLabel, ratingLabel);
 
-        ratingDisplay.getChildren().addAll(ratingLabel, ratingValueLabel);
+        Region rowSpacer = new Region();
+        HBox.setHgrow(rowSpacer, Priority.ALWAYS);
 
-        // Center section: Stars display (adjusted size)
-        HBox starsBox = new HBox(2); // Reduced spacing
-        starsBox.setAlignment(Pos.CENTER);
-        starsBox.setPrefWidth(100); // Reduced width
-        starsBox.setStyle("-fx-background-color: #0C2133; " +
-                "-fx-padding: 5; " + // Reduced padding
-                "-fx-background-radius: 8;");
+        HBox starsBox = new HBox(2);
+        starsBox.setAlignment(Pos.CENTER_RIGHT);
+        renderStarIcons(starsBox, recommendation.getRating());
 
-        for (int i = 0; i < 5; i++) {
-            Label starLabel = new Label(i < recommendation.getRating() ? "★" : "☆");
-            starLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: " + // Reduced font size
-                    (i < recommendation.getRating() ? "#FBBF24" : "#334155") + ";");
-            starsBox.getChildren().add(starLabel);
-        }
+        topRow.getChildren().addAll(ratingDisplay, rowSpacer, starsBox);
 
-        // Right section: Rating Input (smaller)
-        VBox ratingInputSection = new VBox(3); // Reduced spacing
+        // Row 2: Rating selector + full-text submit button (never truncated)
+        HBox ratingInputSection = new HBox(10);
         ratingInputSection.setAlignment(Pos.CENTER);
-        ratingInputSection.setMinWidth(124);
-        ratingInputSection.setPrefWidth(128);
-        ratingInputSection.setStyle("-fx-background-color: #0C2133; " +
-                "-fx-padding: 5; " + // Reduced padding
-                "-fx-background-radius: 8;");
 
-        // Rating ComboBox with adjusted styling
         ComboBox<Integer> ratingInput = new ComboBox<>();
         ratingInput.getItems().addAll(1, 2, 3, 4, 5);
-        ratingInput.setPromptText("Rate");
-        ratingInput.setStyle("-fx-font-size: 11px; " +
+        ratingInput.setPromptText("Pilih 1-5");
+        ratingInput.setStyle("-fx-font-size: 12px; " +
                 "-fx-background-color: #071726; " +
-                "-fx-background-radius: 6; " +
-                "-fx-border-radius: 6; " +
+                "-fx-background-radius: 8; " +
+                "-fx-border-radius: 8; " +
                 "-fx-border-color: #1E3A52; " +
                 "-fx-border-width: 1;");
-        ratingInput.setPrefWidth(72); // Enough room for prompt text without ellipsis
+        ratingInput.setMinWidth(104);
+        ratingInput.setPrefWidth(112);
 
-        // Submit Button (smaller)
-        Button submitButton = new Button("Rate");
+        Button submitButton = new Button("Beri Rating");
+        submitButton.setMinWidth(Region.USE_PREF_SIZE);
+        HBox.setHgrow(submitButton, Priority.ALWAYS);
+        submitButton.setMaxWidth(Double.MAX_VALUE);
         submitButton.setStyle("-fx-background-color: #F97316; " +
                 "-fx-text-fill: white; " +
-                "-fx-font-size: 11px; " +
-                "-fx-padding: 4 10; " +
-                "-fx-background-radius: 6; " +
+                "-fx-font-size: 12px; " +
+                "-fx-padding: 6 14; " +
+                "-fx-background-radius: 8; " +
                 "-fx-cursor: hand; " +
                 "-fx-font-weight: bold;");
 
@@ -2125,14 +2128,8 @@ public class MainController {
                             double newAverage = recommendationDAO.getAverageRating(recommendation.getId());
                             ratingValueLabel.setText(String.format("%.1f", newAverage));
 
-                            // Update stars display
-                            starsBox.getChildren().clear();
-                            for (int i = 0; i < 5; i++) {
-                                Label starLabel = new Label(i < newAverage ? "★" : "☆");
-                                starLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: " + // Reduced font size
-                                        (i < newAverage ? "#FBBF24" : "#334155") + ";");
-                                starsBox.getChildren().add(starLabel);
-                            }
+                            // Update crisp vector stars display
+                            renderStarIcons(starsBox, newAverage);
 
                             // Show success message with animation
                             showSuccessAnimation(ratingBox);
@@ -2165,7 +2162,8 @@ public class MainController {
         ratingInputSection.getChildren().add(0, inputContainer);
 
         // Add all sections to rating box
-        ratingBox.getChildren().addAll(ratingDisplay, starsBox, ratingInputSection);
+        layout.getChildren().addAll(topRow, ratingInputSection);
+        ratingBox.getChildren().add(layout);
 
         return ratingBox;
     }
